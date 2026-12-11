@@ -432,7 +432,7 @@ function charF(){
   if(today<0)return 0;
   return (today+prog(today)/2)/N;
 }
-function setChar(f,hop){var p=meas.getPointAtLength(Math.min(L,L*Math.min(Math.max(f,0),1)+8));$("me").setAttribute("transform","translate("+p.x.toFixed(1)+","+(p.y+3-(hop||0)).toFixed(1)+")");}
+function setChar(f,hop){var p=meas.getPointAtLength(Math.min(L,L*Math.min(Math.max(f,0),1)+4));$("me").setAttribute("transform","translate("+p.x.toFixed(1)+","+(p.y+3-(hop||0)).toFixed(1)+")");}
 function go(to){
   var from=cur===null?to:cur,t0=null;cur=to;
   if(from===to){setChar(to);return;}

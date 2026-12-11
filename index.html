@@ -82,12 +82,12 @@ svg text{font-family:inherit}
     <pattern id="paper" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 2.5H10M0 7H5" stroke="#6E5A40" stroke-width=".45" opacity=".1"/></pattern>
    </defs>
    <g id="bg"></g>
+   <circle cx="30" cy="140" r="8" fill="var(--road)" stroke="var(--roadink)" stroke-width="1.6"/>
    <path id="meas" fill="none" stroke="none"/>
    <use href="#rp" fill="none" stroke="var(--roadink)" stroke-width="12" stroke-linecap="round"/>
    <use href="#rp" fill="none" stroke="var(--road)" stroke-width="8" stroke-linecap="round"/>
    <g id="days" fill="none" stroke-width="8"></g>
    <g id="months"></g>
-   <circle cx="30" cy="140" r="5" fill="var(--road)" stroke="var(--roadink)" stroke-width="1.6"/>
    <rect x="3" y="152" width="56" height="15" rx="2" fill="var(--road)" stroke="var(--roadink)" stroke-width=".9"/>
    <text x="31" y="163.2" text-anchor="middle" font-size="10" font-weight="700" fill="#1A2B47">12/11 출발</text>
    <path d="M300 594 V576" stroke="#1A2B47" stroke-width="1.6"/>
@@ -125,7 +125,7 @@ svg text{font-family:inherit}
   </div>
   <div class="legend">
    <span><i style="background:var(--prog)"></i>둘 다 한 날</span>
-   <span><i style="background:var(--prog);opacity:.4"></i>하나만 한 날</span>
+   <span><i style="background:var(--prog);opacity:.45"></i>하나만 한 날</span>
    <span><i class="box" style="border-color:var(--book)"></i>책 이정표</span>
    <span><i class="box" style="border-color:var(--mem)"></i>대사 이정표</span>
   </div>
@@ -432,7 +432,7 @@ function charF(){
   if(today<0)return 0;
   return (today+prog(today)/2)/N;
 }
-function setChar(f,hop){var p=at(f);$("me").setAttribute("transform","translate("+p.x.toFixed(1)+","+(p.y+3-(hop||0)).toFixed(1)+")");}
+function setChar(f,hop){var p=meas.getPointAtLength(Math.min(L,L*Math.min(Math.max(f,0),1)+8));$("me").setAttribute("transform","translate("+p.x.toFixed(1)+","+(p.y+3-(hop||0)).toFixed(1)+")");}
 function go(to){
   var from=cur===null?to:cur,t0=null;cur=to;
   if(from===to){setChar(to);return;}
@@ -443,8 +443,9 @@ function paint(i){
   var el=$("u"+i),s=prog(i);
   if(!s){el.setAttribute("stroke","none");return;}
   el.setAttribute("stroke",i<=memLimit()?"var(--mem)":"var(--prog)");
-  el.setAttribute("stroke-opacity",s===2?"1":"0.4");
-  el.setAttribute("stroke-dasharray","0 "+(i*seg)+" "+(seg*s/2-0.15)+" 99999");
+  el.setAttribute("stroke-opacity",s===2?"1":"0.45");
+  var len=(s===2||i<today)?seg:seg/2;
+  el.setAttribute("stroke-dasharray","0 "+(i*seg)+" "+(len-0.15)+" 99999");
 }
 var ICON={
   book:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5C4.7 19 4 18.3 4 17.5z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5-.7 1.5-1.5z"/></svg>',
@@ -490,7 +491,7 @@ function say(t){$("stat").textContent=t||"";}
 
 /* connection */
 var CFG=window.COEX_CONFIG||{};
-var BASE=String(CFG.url||"").replace(/\/+$/,""), KEY=String(CFG.key||"");
+var BASE=String(CFG.url||"").trim().replace(/\/+$/,"").replace(/\/rest\/v1$/,""), KEY=String(CFG.key||"");
 var configured=/^https:\/\//.test(BASE)&&KEY.length>20;
 var sCode="",tCode="",isTeacher=false,pending=0,wq=Promise.resolve();
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k)||"";if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}return "";}
